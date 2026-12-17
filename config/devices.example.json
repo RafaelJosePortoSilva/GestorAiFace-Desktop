@@ -1,0 +1,26 @@
+{
+  "defaults": {
+    "port": 80,
+    "scheme": "http",
+    "username": "admin",
+    "password": "123",
+    "timeout": 3.0
+  },
+  "devices": [
+    {
+      "port": 80,
+      "scheme": "http",
+      "username": "admin",
+      "password": "123",
+      "timeout": 3.0,
+      "id": "relogio-exemplo-01",
+      "host": "192.0.2.10",
+      "label": "Recepção (exemplo)",
+      "location": "Recepção",
+      "tags": ["exemplo"],
+      "enabled": true,
+      "notes": "Substitua pelo IP e pelas credenciais do seu relógio.",
+      "archived": false
+    }
+  ]
+}

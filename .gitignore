@@ -1,0 +1,13 @@
+.venv/
+__pycache__/
+*.pyc
+data/*.jsonl
+data/firmware.json
+data/firmware/
+config/devices.local.json
+config/profiles.local.json
+config/devices.json
+config/profiles.json
+build/
+dist/
+*.log

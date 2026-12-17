@@ -1,0 +1,22 @@
+{
+  "profiles": [
+    {
+      "name": "PADRÃO EXEMPLO",
+      "description": "Modelo de exemplo - ajuste os valores para o seu relógio",
+      "fields": {
+        "language": 19,
+        "volume": 6,
+        "time_format": 0,
+        "date_format": 2,
+        "use_ntp": 0,
+        "ntp_timezone": 15,
+        "verifyfail_hint": 0,
+        "selfchecklog": 1,
+        "door_opentime": 5
+      },
+      "company": {
+        "companyname": "Minha Empresa (exemplo)"
+      }
+    }
+  ]
+}

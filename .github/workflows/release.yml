@@ -1,0 +1,64 @@
+name: Publicar versão
+
+on:
+  push:
+    tags:
+      - 'v*'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+
+      - name: Instalar dependências
+        run: python -m pip install --upgrade pip && python -m pip install -r requirements.txt
+
+      - name: Testes de regressão
+        run: |
+          python tests\smoke_test.py
+          python tests\desktop_check.py
+
+      - name: Conferir versão da tag
+        shell: pwsh
+        run: |
+          $tag = "$env:GITHUB_REF_NAME".TrimStart('v', 'V')
+          $source = Get-Content 'app\version.py' -Raw
+          $match = [regex]::Match($source, '__version__\s*=\s*"([^"]+)"')
+          if (-not $match.Success) { throw 'Versão não encontrada em app/version.py' }
+          $version = $match.Groups[1].Value
+          Write-Host "Tag: $tag | Código: $version"
+          if ($tag -ne $version) { throw "A tag ($tag) diverge de app/version.py ($version)" }
+
+      - name: Gerar executável
+        run: python -m PyInstaller --noconfirm --clean desktop.spec
+
+      - name: Gerar SHA256
+        shell: pwsh
+        run: |
+          $exe = 'dist\GestorAiFace.exe'
+          if (-not (Test-Path $exe)) { throw 'Executável não gerado' }
+          $hash = (Get-FileHash -LiteralPath $exe -Algorithm SHA256).Hash.ToLowerInvariant()
+          "$hash  GestorAiFace.exe" | Set-Content -LiteralPath "$exe.sha256" -Encoding ascii
+          Get-Content "$exe.sha256"
+
+      - name: Publicar release
+        uses: softprops/action-gh-release@v2
+        with:
+          name: GestorAiFace ${{ github.ref_name }}
+          tag_name: ${{ github.ref_name }}
+          generate_release_notes: true
+          files: |
+            dist\GestorAiFace.exe
+            dist\GestorAiFace.exe.sha256
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
